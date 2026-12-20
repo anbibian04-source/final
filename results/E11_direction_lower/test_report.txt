@@ -1,0 +1,83 @@
+===== seed0 =====
+[window]
+              precision    recall  f1-score   support
+
+  front_kick       0.00      0.00      0.00         1
+   heel_kick       0.00      0.00      0.00         1
+   side_lift       0.50      0.33      0.40         3
+
+    accuracy                           0.20         5
+   macro avg       0.17      0.11      0.13         5
+weighted avg       0.30      0.20      0.24         5
+
+[clip]
+              precision    recall  f1-score   support
+
+  front_kick       0.00      0.00      0.00         1
+   heel_kick       0.00      0.00      0.00         1
+   side_lift       0.50      0.33      0.40         3
+
+    accuracy                           0.20         5
+   macro avg       0.17      0.11      0.13         5
+weighted avg       0.30      0.20      0.24         5
+
+clip confusion matrix (행=정답, 열=예측):
+[[0 1 0]
+ [0 0 1]
+ [0 2 1]]
+
+===== seed1 =====
+[window]
+              precision    recall  f1-score   support
+
+  front_kick       0.00      0.00      0.00         1
+   heel_kick       0.00      0.00      0.00         1
+   side_lift       0.50      0.33      0.40         3
+
+    accuracy                           0.20         5
+   macro avg       0.17      0.11      0.13         5
+weighted avg       0.30      0.20      0.24         5
+
+[clip]
+              precision    recall  f1-score   support
+
+  front_kick       0.00      0.00      0.00         1
+   heel_kick       0.00      0.00      0.00         1
+   side_lift       0.50      0.33      0.40         3
+
+    accuracy                           0.20         5
+   macro avg       0.17      0.11      0.13         5
+weighted avg       0.30      0.20      0.24         5
+
+clip confusion matrix (행=정답, 열=예측):
+[[0 1 0]
+ [0 0 1]
+ [0 2 1]]
+
+===== seed2 =====
+[window]
+              precision    recall  f1-score   support
+
+  front_kick       0.00      0.00      0.00         1
+   heel_kick       0.00      0.00      0.00         1
+   side_lift       0.50      0.33      0.40         3
+
+    accuracy                           0.20         5
+   macro avg       0.17      0.11      0.13         5
+weighted avg       0.30      0.20      0.24         5
+
+[clip]
+              precision    recall  f1-score   support
+
+  front_kick       0.00      0.00      0.00         1
+   heel_kick       0.00      0.00      0.00         1
+   side_lift       0.50      0.33      0.40         3
+
+    accuracy                           0.20         5
+   macro avg       0.17      0.11      0.13         5
+weighted avg       0.30      0.20      0.24         5
+
+clip confusion matrix (행=정답, 열=예측):
+[[0 1 0]
+ [0 0 1]
+ [0 2 1]]

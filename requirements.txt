@@ -1,0 +1,8 @@
+# Python 3.10 (macOS arm64 에서 아래 버전 설치 확인)
+numpy==1.26.4
+pandas==2.3.3
+matplotlib==3.9.4
+opencv-python==4.11.0.86
+mediapipe==0.10.21
+torch==2.5.1
+pytubefix==11.4.0

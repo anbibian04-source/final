@@ -1,0 +1,6 @@
+video,start,end,true,pred,confidence,p_front_kick,p_heel_kick,p_side_lift,windows,correct
+self_popoff.npz,291,313,heel_kick,heel_kick,0.594,0.167,0.594,0.238,1,1
+self_popoff.npz,447,463,front_kick,front_kick,0.367,0.367,0.349,0.283,1,1
+self_popoff.npz,526,534,side_lift,heel_kick,0.657,0.173,0.657,0.17,1,0
+self_popoff.npz,539,547,side_lift,heel_kick,0.625,0.178,0.625,0.196,1,0
+self_popoff.npz,553,562,side_lift,heel_kick,0.677,0.165,0.677,0.158,1,0

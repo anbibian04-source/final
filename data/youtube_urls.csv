@@ -1,0 +1,19 @@
+url,class,split,note
+# 학습·검증 영상 출처. 한 줄에 영상 하나. 테스트 영상은 직접 촬영해서 여기에 없음
+# 춤 영상은 한 영상에 세 동작이 다 섞여 있으니 class = mixed 로 두고, 동작 구간은 segments.csv 에 label 과 함께 적습니다.
+# 모두 KiiiKiii 'Pop Off Pop Off' 안무. 배속은 note 에 적음
+https://www.youtube.com/shorts/xWGnBDQh4fg,mixed,train,plan 참고 영상 @howto_dance 0.6x mirrored
+https://www.youtube.com/shorts/RH5vGc9Ff2k,mixed,train,0.6x mirrored tutorial
+https://www.youtube.com/shorts/rpHhlFf566s,mixed,train,mirrored 안무배우기
+https://www.youtube.com/shorts/8cRZabtgLMQ,mixed,train,거울모드
+https://www.youtube.com/shorts/UClXZRwU-VY,mixed,train,Mirror mode dance practice
+https://www.youtube.com/shorts/nqv40ydaGPo,mixed,train,0.7x 거울모드
+https://www.youtube.com/shorts/fUe0VRCflUo,mixed,train,cover
+https://www.youtube.com/shorts/jLTNriR44C0,mixed,train,0.75x mirrored tutorial
+https://www.youtube.com/shorts/FKiHtE_w9Ps,mixed,train,0.5x 좌우반전
+https://www.youtube.com/shorts/vzYIi5l8dxs,mixed,train,0.75x 거울모드
+https://www.youtube.com/shorts/Scle8rv3n3U,mixed,train,발스텝 tutorial (다리 위주)
+https://www.youtube.com/shorts/Fpu-deZA4nk,mixed,train,거울모드 cover
+https://www.youtube.com/shorts/KGz8yEC6OxI,mixed,train,0.6x mirrored
+https://www.youtube.com/shorts/CTwr1JLOdFs,mixed,train,0.7x mirrored
+https://www.youtube.com/shorts/cUlaBUDdAng,mixed,train,mirrored

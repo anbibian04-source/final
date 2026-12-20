@@ -1,0 +1,15 @@
+# 영상은 올리지 않음 (개인정보·저작권·용량)
+data/raw_videos/
+data/test_videos/
+results/demo/
+*.mp4
+*.mov
+# 다시 만들 수 있는 것
+data/dataset/
+__pycache__/
+.vscode/
+.DS_Store
+# 라벨링 작업용 임시 이미지
+_label_work/
+data/lift_candidates.csv
+_label_check/
