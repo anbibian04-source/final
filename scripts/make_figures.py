@@ -11,9 +11,9 @@ import numpy as np
 from matplotlib import font_manager
 
 from analyze_failure import lifts
-from common import ROOT, TEST_KP_DIR, load_keypoints, load_segments
+from common import ROOT, TEST_KP_DIR, TRAIN_KP_DIR, load_keypoints, load_segments, normalize, video_clips
 from evaluate import load_model
-from p4_predict import frame_probs
+from p4_predict import EDGES, frame_probs
 
 OUT = ROOT / "results" / "figures"
 NAMES = ["front_kick", "heel_kick", "side_lift"]
@@ -130,10 +130,32 @@ def fig_lift():
     save(fig, "foot_lift")
 
 
+def fig_labels():
+    """라벨이 붙은 12개 영상에서, 발이 가장 높은 순간의 뼈대를 동작별로 나란히 (라벨이 같은 동작인지 확인용)."""
+    segs = load_segments()
+    paths = [p for p in sorted((TRAIN_KP_DIR / "mixed").glob("*.npz")) if p.stem in segs]
+    fig, axes = plt.subplots(3, len(paths), figsize=(17.6, 6.3))
+    for j, p in enumerate(paths):
+        first = {}
+        for lab, _, _, clip in video_clips(p, *load_keypoints(p), segs):
+            first.setdefault(lab, clip)
+        for i, n in enumerate(NAMES):
+            m = normalize(first[n]); d = m[:, 27, 1] - m[:, 28, 1]; t = int(np.abs(d).argmax()); q = m[t]
+            ax = axes[i, j]; up = {25, 27, 29, 31} if d[t] > 0 else {26, 28, 30, 32}
+            for a, b in EDGES:
+                hot = a in up or b in up
+                ax.plot(q[[a, b], 0], q[[a, b], 1], color=COLOR[n] if hot else "#9aa3ad", lw=3.4 if hot else 2, solid_capstyle="round")
+            ax.plot(*q[[7, 8, 0], :2].mean(0), "o", ms=10, color="#9aa3ad")
+            ax.set_xlim(-1.6, 1.6); ax.set_ylim(-2.1, 1.9); ax.set_aspect("equal"); ax.axis("off")
+            if i == 0:
+                ax.set_title(f"영상 {j + 1}", fontsize=13, color=MUTED)
+    fig.subplots_adjust(0, 0, 1, .95, .02, .02); save(fig, "label_check")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fig_experiments()
     fig_cms("cm_story", [("E0_baseline", "E0 기본 MLP"), ("E1_normalize", "E1 + 정규화"), ("E3_mirror", "E3 + 좌우 반전"), ("E5_gru", "E5 GRU (최종)")])
     fig_cms("cm_legs", [("E5_gru", "E5 전신"), ("E9_lower_body", "E9 다리만"), ("E10_direction", "E10 전신 + 방향"), ("E11_direction_lower", "E11 다리만 + 방향")])
-    fig_curves(); fig_timeline(); fig_lift()
+    fig_curves(); fig_timeline(); fig_lift(); fig_labels()
     print("저장: results/figures/")

@@ -29,6 +29,7 @@ scripts/
   evaluate.py             테스트 평가 (혼동 행렬, 리포트)
   p4_predict.py           아무 영상이나 넣어 예측 영상 만들기
   run_experiments.py      실험 11개를 한 번에 실행 (p2 → p3 → evaluate)
+  cross_validate.py       영상을 하나씩 빼고 검증 (E12, 테스트 영상은 쓰지 않음)
   analyze_failure.py      틀린 원인 확인 (fps, 발 높이, 정지 장면)
   make_figures.py         보고서 그림
   make_demo.py            제출한 데모 영상 만들기 (원본 테스트 영상 필요)
@@ -39,7 +40,7 @@ data/
   raw_keypoints/mixed/    학습·검증 키포인트 (라벨이 있는 12개만 사용)
   test_keypoints/mixed/   테스트 키포인트 (직접 촬영, 학습·검증에 안 씀)
 checkpoints/<실험>/seed*.pth  학습된 모델 (실험 11개 × 시드 3개)
-results/                  실험별 혼동 행렬과 학습 곡선, summary.csv, figures/
+results/                  실험별 혼동 행렬과 학습 곡선, summary.csv, cross_val_summary.csv, figures/
 ```
 
 영상은 개인정보와 저작권 때문에 올리지 않았습니다. 키포인트가 있으므로 p2부터 전부 재현됩니다.
@@ -53,6 +54,7 @@ results/                  실험별 혼동 행렬과 학습 곡선, summary.csv,
 ```bash
 python scripts/run_experiments.py          # 실험 11개 전부
 python scripts/run_experiments.py E0 E5    # 기본 MLP와 최종 모델만
+python scripts/cross_validate.py           # E12: 영상을 하나씩 빼고 검증 (약 4분)
 python scripts/analyze_failure.py          # 실패 원인 확인
 python scripts/make_figures.py             # 보고서 그림
 ```
@@ -101,7 +103,23 @@ python scripts/p1_extract_keypoints.py     # youtube_urls.csv 다운로드 + 키
 | E10 | E5 + 몸 기준 좌표와 다리 방향 특징 | 0.80 ± 0.16 | 0.76 ± 0.17 |
 | E11 | E10에서 다리만 | 0.20 ± 0.00 | 0.13 ± 0.00 |
 
+### E12. 영상을 하나씩 빼고 검증
+
+테스트가 5구간뿐이라, 학습·검증 영상 12개를 하나씩 빼고 나머지로 학습해 맞히는 검증을 추가했습니다 (58구간 × 시드 3개, 테스트 영상은 쓰지 않음).
+
+| 실험 | 정확도 | macro-F1 |
+|---|---|---|
+| E0 기본 MLP | 0.89 | 0.88 |
+| E3 MLP + 좌우 반전 | 0.92 | 0.92 |
+| E4 CNN | 0.97 | 0.96 |
+| E5 GRU (최종) | 0.86 | 0.86 |
+
+전체 실험의 값은 `results/cross_val_summary.csv`에 있습니다.
+
+### 해석
+
 - **최종 모델은 E5**입니다. 이 테스트 결과를 보기 전에 정했고, 점수를 보고 바꾸지 않았습니다.
+- 다만 두 평가 모두 **CNN(E4)이 GRU보다 높았습니다.** 다시 만든다면 CNN을 고르는 것이 맞습니다.
 - 가장 큰 개선은 **좌우 반전 증강**(E1 0.40 → E3 0.87)입니다. 학습 영상이 대부분 거울모드라 한쪽 발에 쏠려 있었습니다.
 - 다리만 쓰면(E9, E11) 크게 떨어집니다. 모델이 다리보다 **팔 모양**에 기대고 있습니다.
 - 동작이 없을 때도 셋 중 하나로 답합니다. 데모의 `no kick`은 발목 움직임으로 따로 표시한 것이고 정확도에는 쓰지 않았습니다.
