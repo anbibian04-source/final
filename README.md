@@ -28,8 +28,9 @@ scripts/
   p3_train.py             학습
   evaluate.py             테스트 평가 (혼동 행렬, 리포트)
   p4_predict.py           아무 영상이나 넣어 예측 영상 만들기
-  run_experiments.py      실험 11개를 한 번에 실행 (p2 → p3 → evaluate)
+  run_experiments.py      실험 12개를 한 번에 실행 (p2 → p3 → evaluate)
   cross_validate.py       영상을 하나씩 빼고 검증 (E12, 테스트 영상은 쓰지 않음)
+  compare_models.py       CNN과 GRU를 시드 10개로 비교 (최종 모델을 정한 근거)
   analyze_failure.py      틀린 원인 확인 (fps, 발 높이, 정지 장면)
   make_figures.py         보고서 그림
   make_demo.py            제출한 데모 영상 만들기 (원본 테스트 영상 필요)
@@ -39,8 +40,8 @@ data/
   segments.csv            동작 구간 라벨 (video,start,end,label) + 라벨 기준과 제외 이유
   raw_keypoints/mixed/    학습·검증 키포인트 (라벨이 있는 12개만 사용)
   test_keypoints/mixed/   테스트 키포인트 (직접 촬영, 학습·검증에 안 씀)
-checkpoints/<실험>/seed*.pth  학습된 모델 (실험 11개 × 시드 3개)
-results/                  실험별 혼동 행렬과 학습 곡선, summary.csv, cross_val_summary.csv, figures/
+checkpoints/<실험>/seed*.pth  학습된 모델 (실험 12개 × 시드 3개)
+results/                  실험별 혼동 행렬과 학습 곡선, summary.csv, cross_val_summary.csv, compare_models.csv, figures/
 ```
 
 영상은 개인정보와 저작권 때문에 올리지 않았습니다. 키포인트가 있으므로 p2부터 전부 재현됩니다.
@@ -52,32 +53,33 @@ results/                  실험별 혼동 행렬과 학습 곡선, summary.csv,
 ### 학습과 평가 (전체 재현, Apple M2 CPU에서 약 2분)
 
 ```bash
-python scripts/run_experiments.py          # 실험 11개 전부
-python scripts/run_experiments.py E0 E5    # 기본 MLP와 최종 모델만
+python scripts/run_experiments.py          # 실험 12개 전부
+python scripts/run_experiments.py E0 E4    # 기본 MLP와 최종 모델만
 python scripts/cross_validate.py           # E12: 영상을 하나씩 빼고 검증 (약 4분)
+python scripts/compare_models.py           # CNN과 GRU 비교 (약 13분, 생략 가능)
 python scripts/analyze_failure.py          # 실패 원인 확인
 python scripts/make_figures.py             # 보고서 그림
 ```
 
-한 단계씩 실행하려면 다음과 같이 합니다 (최종 모델 E5).
+한 단계씩 실행하려면 다음과 같이 합니다 (최종 모델 E4).
 
 ```bash
 python scripts/p2_create_dataset.py --name norm_mirror --normalize --mirror
-python scripts/p3_train.py --data norm_mirror --model gru --exp E5_gru --seed 0
-python scripts/evaluate.py --exp E5_gru
+python scripts/p3_train.py --data norm_mirror --model cnn --exp E4_cnn --seed 0
+python scripts/evaluate.py --exp E4_cnn
 ```
 
-학습 없이 저장된 모델만 평가하려면 `python scripts/evaluate.py --exp E5_gru`만 실행합니다.
+학습 없이 저장된 모델만 평가하려면 `python scripts/evaluate.py --exp E4_cnn`만 실행합니다.
 
 ### 데모 실행
 
 한 사람의 전신이 나오는 세로 영상을 준비해서 실행합니다.
 
 ```bash
-python scripts/p4_predict.py --video 내영상.mp4 --exp E5_gru --seed 1
+python scripts/p4_predict.py --video 내영상.mp4 --exp E4_cnn --seed 1
 ```
 
-결과는 `results/demo/<영상이름>_E5_gru.mp4`에 저장됩니다. 화면에 예측 라벨, 클래스별 확신도, 스켈레톤이 나옵니다. 제출한 데모 영상은 `make_demo.py`(시드 1)로 만들었습니다.
+결과는 `results/demo/<영상이름>_E4_cnn.mp4`에 저장됩니다. 화면에 예측 라벨, 클래스별 확신도, 스켈레톤이 나옵니다. 제출한 데모 영상은 `make_demo.py`(시드 1)로 만들었습니다.
 
 ### 영상부터 다시 할 때
 
@@ -95,13 +97,14 @@ python scripts/p1_extract_keypoints.py     # youtube_urls.csv 다운로드 + 키
 | E1 | E0 + 정규화 | 0.40 ± 0.00 | 0.47 ± 0.00 |
 | E2 | E1에서 z 제거 (2D) | 0.40 ± 0.00 | 0.47 ± 0.00 |
 | E3 | E1 + 좌우 반전 증강 | 0.87 ± 0.09 | 0.88 ± 0.08 |
-| E4 | E3에서 MLP → 1D-CNN | 1.00 ± 0.00 | 1.00 ± 0.00 |
-| E5 | **E3에서 MLP → GRU (최종)** | 0.93 ± 0.09 | 0.87 ± 0.18 |
+| E4 | **E3에서 MLP → 1D-CNN (최종)** | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| E5 | E3에서 MLP → GRU | 0.93 ± 0.09 | 0.87 ± 0.18 |
 | E7 | E4 + 배속 보정 | 1.00 ± 0.00 | 1.00 ± 0.00 |
 | E8 | E4 + 클래스 가중치 | 1.00 ± 0.00 | 1.00 ± 0.00 |
 | E9 | E5에서 다리 키포인트만 | 0.33 ± 0.09 | 0.16 ± 0.04 |
 | E10 | E5 + 몸 기준 좌표와 다리 방향 특징 | 0.80 ± 0.16 | 0.76 ± 0.17 |
 | E11 | E10에서 다리만 | 0.20 ± 0.00 | 0.13 ± 0.00 |
+| E13 | E4에서 다리 키포인트만 | 0.40 ± 0.00 | 0.47 ± 0.00 |
 
 ### E12. 영상을 하나씩 빼고 검증
 
@@ -111,15 +114,15 @@ python scripts/p1_extract_keypoints.py     # youtube_urls.csv 다운로드 + 키
 |---|---|---|
 | E0 기본 MLP | 0.89 | 0.88 |
 | E3 MLP + 좌우 반전 | 0.92 | 0.92 |
-| E4 CNN | 0.97 | 0.96 |
-| E5 GRU (최종) | 0.86 | 0.86 |
+| E4 CNN (최종) | 0.97 | 0.96 |
+| E5 GRU | 0.86 | 0.86 |
 
 전체 실험의 값은 `results/cross_val_summary.csv`에 있습니다.
 
 ### 해석
 
-- **최종 모델은 E5**입니다. 이 테스트 결과를 보기 전에 정했고, 점수를 보고 바꾸지 않았습니다.
-- 다만 두 평가 모두 **CNN(E4)이 GRU보다 높았습니다.** 다시 만든다면 CNN을 고르는 것이 맞습니다.
+- **최종 모델은 E4 (1D-CNN)** 입니다. 처음에는 파라미터가 가장 적은 GRU(E5)로 정했지만, 영상별 검증에서 CNN이 더 높았습니다. 시드 10개 × 학습 길이 3가지로 다시 비교해도 30번 중 29번 CNN이 높고 1번 같아서 바꿨습니다 (`compare_models.py`, 테스트 영상은 쓰지 않음).
 - 가장 큰 개선은 **좌우 반전 증강**(E1 0.40 → E3 0.87)입니다. 학습 영상이 대부분 거울모드라 한쪽 발에 쏠려 있었습니다.
-- 다리만 쓰면(E9, E11) 크게 떨어집니다. 모델이 다리보다 **팔 모양**에 기대고 있습니다.
-- 동작이 없을 때도 셋 중 하나로 답합니다. 데모의 `no kick`은 발목 움직임으로 따로 표시한 것이고 정확도에는 쓰지 않았습니다.
+- 테스트 만점은 5구간뿐이고 안무가 학습 영상과 같아서 나온 점수라 그대로 믿기 어렵습니다.
+- 다리만 쓰면(E9, E11, E13) 직접 촬영 영상에서 크게 떨어집니다. 모델이 다리보다 **팔 모양**에 기대고 있습니다.
+- 동작이 없을 때도 셋 중 하나로 답합니다. 데모의 첫 부분에서 가만히 서 있는데 front_kick으로 틀리는 장면을 볼 수 있습니다.

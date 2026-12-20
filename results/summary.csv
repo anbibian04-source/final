@@ -2,6 +2,7 @@ exp,model,data,seeds,win_acc,win_f1,clip_acc,clip_f1
 E0_baseline,mlp,raw,3,0.267±0.094,0.244±0.157,0.267±0.094,0.244±0.157
 E10_direction,gru,dir_mirror,3,0.800±0.163,0.762±0.169,0.800±0.163,0.762±0.169
 E11_direction_lower,gru,dir_mirror_lower,3,0.200±0.000,0.133±0.000,0.200±0.000,0.133±0.000
+E13_cnn_lower,cnn,norm_mirror_lower,3,0.400±0.000,0.467±0.000,0.400±0.000,0.467±0.000
 E1_normalize,mlp,norm,3,0.400±0.000,0.467±0.000,0.400±0.000,0.467±0.000
 E2_2d_only,mlp,norm_xy,3,0.400±0.000,0.467±0.000,0.400±0.000,0.467±0.000
 E3_mirror,mlp,norm_mirror,3,0.867±0.094,0.881±0.084,0.867±0.094,0.881±0.084

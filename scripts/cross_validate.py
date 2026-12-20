@@ -5,7 +5,7 @@
   - 설정은 run_experiments.py 의 실험과 같고, 뺀 영상으로 epoch 를 고르지 않도록 항상 30 epoch 마지막 모델을 사용
   - 테스트 영상(직접 촬영)은 전혀 쓰지 않음
 
-실행: python scripts/cross_validate.py            (실험 11개 전부)
+실행: python scripts/cross_validate.py            (실험 12개 전부)
       python scripts/cross_validate.py E4 E5      (일부만)
 """
 import csv

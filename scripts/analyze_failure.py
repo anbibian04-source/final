@@ -2,15 +2,18 @@
 (4) heel_kick 과 side_lift 의 허벅지 벌림 각도 차이.
 
 모델은 다시 학습하지 않습니다. 출력: results/failure_analysis.txt
-실행: python scripts/analyze_failure.py
+실행: python scripts/analyze_failure.py          (최종 모델 E4)
+      python scripts/analyze_failure.py E5_gru   (다른 실험)
 """
+import sys
+
 import numpy as np
 
 from common import ROOT, TEST_KP_DIR, TRAIN_KP_DIR, body_frame, leg_direction_features, load_keypoints, load_segments, make_windows, prepare, resample_speed, video_clips
 from evaluate import load_model, predict_windows
 from p4_predict import frame_probs
 
-EXP, TEST, TEST_FPS = "E5_gru", "self_popoff", 24
+EXP, TEST, TEST_FPS = "E4_cnn", "self_popoff", 24
 
 
 def foot_lift(clip):
@@ -60,6 +63,14 @@ def main():
         pr = frame_probs(model, meta, frames, motion, int(frames[-1]) + 1)[40:58]
         names = {v: k for k, v in meta["labels"].items()}
         out.append(f"  seed{seed}: {names[int(pr.mean(0).argmax())]} {pr.mean(0).max():.2f}")
+    out.append("(3-1) 라벨이 없는 춤 구간에서 최대 확률이 0.9 를 넘는 프레임 비율")
+    free = np.ones(int(frames[-1]) + 1, bool); free[:29] = False
+    for _, s, e, _ in clips:
+        free[s:e + 30] = False
+    for seed in range(3):
+        model, meta = load_model(ROOT / "checkpoints" / EXP / f"seed{seed}.pth")
+        pr = frame_probs(model, meta, frames, motion, len(free))[free]
+        out.append(f"  seed{seed}: {np.nanmean(pr.max(1) > .9):.2f}")
     out.append("(4) 허벅지 벌림 각도 평균 (학습·검증 구간, 바깥 = +)")
     ang = {}
     for q in sorted((TRAIN_KP_DIR / "mixed").glob("*.npz")):
@@ -67,9 +78,10 @@ def main():
             ang.setdefault(c, []).append(abduction(clip))
     out += [f"  {c}: {np.mean(ang[c]):.1f}도 (n={len(ang[c])})" for c in ("heel_kick", "side_lift")]
     txt = "\n".join(out)
-    (ROOT / "results" / "failure_analysis.txt").write_text(txt + "\n", encoding="utf-8")
+    (ROOT / "results" / ("failure_analysis.txt" if EXP == "E4_cnn" else f"failure_analysis_{EXP}.txt")).write_text(txt + "\n", encoding="utf-8")
     print(txt)
 
 
 if __name__ == "__main__":
+    EXP = sys.argv[1] if len(sys.argv) > 1 else EXP
     main()

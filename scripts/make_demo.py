@@ -2,10 +2,11 @@
 
 왼쪽 = 원본 영상(얼굴은 흐리게) + 스켈레톤, 오른쪽 = 예측 라벨과 클래스별 확신도.
   - 라벨이 있는 동작 구간: 느리게 재생하고 evaluate.py 와 같은 구간 예측을 정답과 비교 (CORRECT / WRONG)
-  - 그 밖의 구간: 방금 지난 30프레임으로 한 실시간 예측. 발목이 거의 안 움직이면 'no kick' 으로 표시
+  - 가만히 서 있는 구간(STILL): 정답은 'no kick' 인데 모델에는 '동작 없음' 클래스가 없어서 항상 틀림 → 실패 장면
+  - 그 밖의 춤: 방금 지난 30프레임으로 한 실시간 예측 (정답 라벨이 없는 구간이라고 표시)
 키포인트는 저장된 npz 를 쓰고, 원본 영상은 화면에만 씁니다(영상은 레포에 없음).
 
-실행: python scripts/make_demo.py --exp E5_gru --seed 1
+실행: python scripts/make_demo.py --exp E4_cnn --seed 1
 """
 import argparse
 
@@ -14,9 +15,10 @@ import numpy as np
 
 from common import ROOT, DATA, load_keypoints, load_segments, make_windows, prepare, video_clips
 from evaluate import load_model, predict_windows
-from p4_predict import EDGES, ankle_motion, extract_with_2d, frame_probs, NO_KICK
+from p4_predict import EDGES, extract_with_2d, frame_probs, NO_KICK
 
 W, H, FPS, SLOW = 1280, 720, 30, 6.0
+STILL = (30, 62)   # 가만히 서 있는 프레임 (1.3~2.6초)
 BG, INK, MUTED = (28, 24, 22), (245, 245, 245), (165, 160, 155)
 GREEN, RED = (110, 200, 90), (70, 70, 235)
 BAR = {"front_kick": (230, 150, 60), "heel_kick": (70, 160, 245), "side_lift": (150, 190, 60)}
@@ -72,6 +74,8 @@ def render(frame, pts, source, label, probs, names, truth, slow):
         text(img, "CORRECT" if ok else "WRONG", X + 25, 580, 1.4, (20, 20, 20) if ok else INK, 3)
         if not ok:
             cv2.rectangle(img, (0, 0), (W - 1, H - 1), RED, 12)
+    elif probs is not None:
+        text(img, "other dance move (no label)", X, 500, 0.75, MUTED, 1)
     if slow:
         text(img, "slow motion", X, 670, 0.65, MUTED, 1)
     return img
@@ -111,8 +115,6 @@ def main(args):
         cap = cv2.VideoCapture(str(video))
         total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         live = frame_probs(model, meta, frames, motion, total)
-        move = np.full(total, np.nan)
-        move[frames[frames < total]] = ankle_motion(motion)[frames < total]
         face = None   # 사람을 못 찾은 프레임은 직전 위치를 가림
         t = 0.0   # 아직 못 쓴 출력 프레임 수
         for i in range(total):
@@ -128,14 +130,15 @@ def main(args):
             if cur:
                 label, probs, truth = names[int(cur[3].argmax())], cur[3], cur[2]
             else:
-                probs, truth = (None if np.isnan(live[i, 0]) else live[i]), None
-                label = NO_KICK if probs is None or not move[i] >= args.min_motion else names[int(probs.argmax())]
-                if label == NO_KICK:
-                    probs = None
-            img = render(fr, kp2d.get(i), source, label, probs, names, truth, bool(cur))
-            t += FPS / fps * (SLOW if cur else 1)
+                probs = None if np.isnan(live[i, 0]) else live[i]
+                label = "..." if probs is None else names[int(probs.argmax())]
+                truth = NO_KICK if STILL[0] <= i <= STILL[1] else None
+            img = render(fr, kp2d.get(i), source, label, probs, names, truth, bool(cur) or truth is not None)
+            t += FPS / fps * (SLOW if cur else 3 if truth else 1)
             while t >= 1:
                 vw.write(img); t -= 1; n_out += 1
+            if i == (STILL[0] + STILL[1]) // 2:
+                cv2.imwrite(str(out / "shots" / "no_kick.png"), img)
             for k, c in enumerate(clips):
                 if i == (c[0] + c[1]) // 2:
                     cv2.imwrite(str(out / "shots" / f"{k}_{c[2]}.png"), img)
@@ -146,7 +149,6 @@ def main(args):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--exp", default="E5_gru")
+    ap.add_argument("--exp", default="E4_cnn")
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--min-motion", type=float, default=0.5, help="이보다 발목이 덜 움직이면 'no kick' (몸통 길이 기준)")
     main(ap.parse_args())

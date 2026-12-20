@@ -1,7 +1,7 @@
-"""실험 E0~E11 을 순서대로 실행 (데이터셋 만들기 → 시드 3개 학습 → 테스트 평가).
+"""실험 E0~E11, E13 을 순서대로 실행 (데이터셋 만들기 → 시드 3개 학습 → 테스트 평가).
 
 실험은 '앞 실험에서 본 문제 → 한 가지만 바꿈' 순서로 짜여 있습니다.
-(E6 은 직접 촬영 학습 영상이 없어서 실행하지 않았습니다.)
+(E6 은 직접 촬영 학습 영상이 없어서 실행하지 않았고, E12 는 cross_validate.py 입니다.)
 
 실행:
   python scripts/run_experiments.py            # 전부
@@ -40,6 +40,8 @@ EXPERIMENTS = [
      "E5 대비: 몸 기준 좌표(매 프레임 회전) + 다리 방향 특징(허벅지 벌림·정강이 뒤/옆) → heel/side 를 방향으로 구분"),
     ("E11_direction_lower", ["--name", "dir_mirror_lower", "--features", "dir_lower", "--mirror"], ["--model", "gru"],
      "E10 대비: 팔을 빼고 다리만 → 방향 특징만으로 heel/side 구분이 되는지"),
+    ("E13_cnn_lower", ["--name", "norm_mirror_lower", "--normalize", "--mirror", "--features", "lower"], ["--model", "cnn"],
+     "E4 대비: 최종 모델(CNN)도 다리만으로 되는지, 팔 동작에 기대는지 (E9 는 GRU)"),
 ]
 
 

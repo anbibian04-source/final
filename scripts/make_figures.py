@@ -24,9 +24,9 @@ plt.rcParams.update({"font.family": next((f for f in ("Pretendard", "Malgun Goth
                      "axes.unicode_minus": False, "font.size": 12, "text.color": INK, "axes.labelcolor": MUTED, "xtick.color": MUTED,
                      "ytick.color": INK, "axes.edgecolor": GRID, "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 220})
 EXPS = [("E0_baseline", "E0 교수님 MLP, 원본 좌표"), ("E1_normalize", "E1 + 정규화"), ("E2_2d_only", "E2 2D만 (z 제거)"),
-        ("E3_mirror", "E3 + 좌우 반전"), ("E4_cnn", "E4 CNN"), ("E5_gru", "E5 GRU (최종)"), ("E7_speed_norm", "E7 CNN + 배속 보정"),
+        ("E3_mirror", "E3 + 좌우 반전"), ("E4_cnn", "E4 CNN (최종)"), ("E5_gru", "E5 GRU"), ("E7_speed_norm", "E7 CNN + 배속 보정"),
         ("E8_class_weight", "E8 CNN + 클래스 가중치"), ("E9_lower_body", "E9 GRU, 다리만"),
-        ("E10_direction", "E10 GRU, 전신 + 방향 특징"), ("E11_direction_lower", "E11 GRU, 다리만 + 방향 특징")]
+        ("E10_direction", "E10 GRU, 전신 + 방향 특징"), ("E11_direction_lower", "E11 GRU, 다리만 + 방향 특징"), ("E13_cnn_lower", "E13 CNN, 다리만")]
 
 
 def clips(exp, seed):
@@ -51,11 +51,11 @@ def fig_experiments():
     fig, ax = plt.subplots(figsize=(8.2, 4.9))
     for i, (e, lab) in enumerate(EXPS):
         acc = [np.mean([r["true"] == r["pred"] for r in clips(e, s)]) for s in range(3)]
-        c = "#257de0" if e == "E5_gru" else "#a9c8ee"
+        c = "#257de0" if e == "E4_cnn" else "#a9c8ee"
         ax.barh(i, np.mean(acc), height=.55, color=c, zorder=2)
         for k, a in enumerate(acc):
             ax.plot(a, i + (k - 1) * .16, "o", ms=5, color=INK, mec="white", mew=.8, zorder=3, clip_on=False)
-        ax.text(1.04, i, f"{np.mean(acc):.2f}", va="center", fontweight="bold" if e == "E5_gru" else "normal")
+        ax.text(1.04, i, f"{np.mean(acc):.2f}", va="center", fontweight="bold" if e == "E4_cnn" else "normal")
     ax.set_yticks(range(len(EXPS)), [l for _, l in EXPS]); ax.invert_yaxis()
     ax.set_xlim(0, 1.0); ax.set_xlabel("테스트 정확도 (막대 = 시드 3개 평균, 점 = 시드별)")
     ax.grid(axis="x", color=GRID, zorder=0); ax.tick_params(length=0); ax.spines["left"].set_visible(False)
@@ -102,7 +102,7 @@ def fig_curves():
 
 
 def fig_timeline(seed=1):
-    model, meta = load_model(ROOT / "checkpoints" / "E5_gru" / f"seed{seed}.pth")
+    model, meta = load_model(ROOT / "checkpoints" / "E4_cnn" / f"seed{seed}.pth")
     frames, motion = load_keypoints(TEST_KP_DIR / "mixed" / "self_popoff.npz")
     p = frame_probs(model, meta, frames, motion, len(frames)); t = np.arange(len(p)) / 24
     fig, ax = plt.subplots(figsize=(11, 3))
@@ -155,7 +155,7 @@ def fig_labels():
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fig_experiments()
-    fig_cms("cm_story", [("E0_baseline", "E0 기본 MLP"), ("E1_normalize", "E1 + 정규화"), ("E3_mirror", "E3 + 좌우 반전"), ("E5_gru", "E5 GRU (최종)")])
+    fig_cms("cm_story", [("E0_baseline", "E0 기본 MLP"), ("E1_normalize", "E1 + 정규화"), ("E3_mirror", "E3 + 좌우 반전"), ("E4_cnn", "E4 CNN (최종)")])
     fig_cms("cm_legs", [("E5_gru", "E5 전신"), ("E9_lower_body", "E9 다리만"), ("E10_direction", "E10 전신 + 방향"), ("E11_direction_lower", "E11 다리만 + 방향")])
     fig_curves(); fig_timeline(); fig_lift(); fig_labels()
     print("저장: results/figures/")
