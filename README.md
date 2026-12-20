@@ -28,7 +28,7 @@ final/
 │  ├─ p2_create_dataset.py       키포인트 → 학습/검증 데이터셋 (영상 단위 분할)
 │  ├─ p3_train.py                학습
 │  ├─ evaluate.py                테스트 평가 (혼동 행렬, 리포트)
-│  ├─ p4_predict.py              영상을 넣어 예측 영상 만들기 (데모)
+│  ├─ p4_predict.py              키포인트나 영상으로 예측해서 보여 주기 (데모)
 │  ├─ run_experiments.py         실험 12개를 한 번에 실행 (p2 → p3 → evaluate)
 │  ├─ cross_validate.py          영상을 하나씩 빼고 검증 (E12)
 │  ├─ compare_models.py          CNN과 GRU를 시드 10개로 비교 (최종 모델을 정한 근거)
@@ -82,13 +82,22 @@ python scripts/evaluate.py --exp E4_cnn
 
 ### 데모 실행
 
-한 사람의 전신이 나오는 세로 영상을 준비해서 실행합니다.
+**영상 없이 바로 보기.** 레포에 있는 테스트 키포인트(직접 촬영, 학습에 안 씀)로 막대 사람이 춤추고, 순간마다 예측한 동작과 확신도가 함께 나옵니다.
+
+```bash
+python scripts/p4_predict.py --show        # 창을 띄워 재생 (q 로 닫기)
+python scripts/p4_predict.py               # 창 없이 MP4 만 저장
+```
+
+동작 구간 5개의 정답과 예측이 글자로 출력되고, 영상은 `results/demo/self_popoff_keypoints_E4_cnn.mp4`에 저장됩니다. 라벨이 있는 구간에서 맞으면 초록, 틀리면 빨강, 라벨이 없는 구간은 회색입니다. 화면은 직전 30프레임만 보고 순간마다 예측하므로, 구간 전체를 평균 낸 평가 점수와 다르게 잠깐 틀릴 수 있습니다.
+
+**내 영상으로 보기.** 한 사람의 전신이 나오는 영상을 준비합니다.
 
 ```bash
 python scripts/p4_predict.py --video 내영상.mp4 --exp E4_cnn --seed 1
 ```
 
-결과는 `results/demo/<영상이름>_E4_cnn.mp4`에 저장됩니다. 화면에 예측 라벨, 클래스별 확신도, 스켈레톤이 나옵니다. 제출한 데모 영상은 `tools/make_demo.py`(시드 1)로 만들었습니다.
+결과는 `results/demo/<영상이름>_E4_cnn.mp4`에 저장됩니다. 제출한 데모 영상은 `tools/make_demo.py`(시드 1)로 만들었습니다.
 
 ### 영상부터 다시 할 때
 
