@@ -57,7 +57,15 @@ final/
 
 ## 3. 실행 순서
 
-순서는 **p1 → p2 → p3 → evaluate → p4**이고, 키포인트가 이미 있어서 **p2부터** 실행하면 됩니다.
+재실행 순서는 **p1_2 → p2 → p3 → p4**입니다. 키포인트가 이미 있어서 영상 추출(p1)은 건너뜁니다.
+
+| 순서 | 하는 일 | 명령 |
+|---|---|---|
+| p1_2 후처리 | 위치·크기·방향 맞추기, 좌우 반전 | p2에 합쳤습니다 (`--normalize --mirror`). 따로 실행할 파일은 없습니다 |
+| p2 데이터셋 | 30프레임 창, 영상 단위 분할 | `python scripts/p2_create_dataset.py --name norm_mirror --normalize --mirror` |
+| p3 학습 | 최종 모델(1D-CNN) 학습 | `python scripts/p3_train.py --data norm_mirror --model cnn --exp E4_cnn --seed 0` |
+| 평가 | 테스트 점수와 혼동 행렬 | `python scripts/evaluate.py --exp E4_cnn` |
+| p4 예측 | 데모 (영상 없이 실행) | `python scripts/p4_predict.py --show` |
 
 ### 학습과 평가 (전체 재현, Apple M2 CPU에서 약 2분)
 
@@ -68,14 +76,6 @@ python scripts/cross_validate.py           # E12: 영상을 하나씩 빼고 검
 python scripts/compare_models.py           # CNN과 GRU 비교 (약 13분, 생략 가능)
 python scripts/analyze_failure.py          # 실패 원인 확인
 python scripts/make_figures.py             # 보고서 그림
-```
-
-한 단계씩 실행하려면 다음과 같이 합니다 (최종 모델 E4).
-
-```bash
-python scripts/p2_create_dataset.py --name norm_mirror --normalize --mirror
-python scripts/p3_train.py --data norm_mirror --model cnn --exp E4_cnn --seed 0
-python scripts/evaluate.py --exp E4_cnn
 ```
 
 학습 없이 저장된 모델만 평가하려면 `python scripts/evaluate.py --exp E4_cnn`만 실행합니다.
