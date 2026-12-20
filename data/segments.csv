@@ -1,71 +1,71 @@
 video,start,end,label,note
 # 동작 구간 라벨. video = 키포인트 파일 이름(확장자 없이), start/end = 프레임 번호(end 포함). 여기 없는 mixed 영상은 학습에 안 씀.
-# 라벨 기준(계획서 doc/plan.pdf 예시 시간 기준, 기준 영상 = mirrored_..._0_6X = 계획서 참고 쇼츠):
+# 라벨 기준(계획서 예시 시간 기준, 기준 영상 = 12_xWGnBDQh4fg = 계획서 참고 쇼츠):
 #   heel_kick  : 약 6초. 몸을 옆으로 돌리고 무릎을 굽혀 뒤꿈치를 뒤로 차올림
 #   front_kick : 약 13.4초. 무릎을 펴고 다리를 앞으로 높이 참
 #   side_lift  : 약 17.6~20초. 한 손은 허리, 다른 팔은 위로 들고 무릎 굽힌 채 발을 옆으로 차올림 (3번 반복)
 #   제외: 7~10초 정면 발 튕기기 스텝, 24초 무릎 들기 등 뒤/옆이 애매한 동작
-# 방법: 기준 영상 구간을 눈으로 정함 → scripts/align_labels.py 로 다른 영상에서 같은 안무 위치 찾기(배속·좌우반전 고려) → 프레임 이미지로 확인
-# 제외 영상: KiiiKiii_-_Pop_Off_Pop_Off_MIRRORED_안무배우기: 정렬 실패(뒷모습+거울, 매칭 비용 높음) / 발스텝_배우기: 발스텝 분해 튜토리얼이라 원곡 순서와 다름 / KiiiKiiii_키키_-_POP_OFF_POP_OFF_KiiiKiii_starship: 당시 Mirror_Mode_Dance_Practice 의 반전본(중복)으로 보고 제외. 다시 보니 다른 사람의 영상이라 잘못된 판단이었음. 학습한 모델을 그대로 두기 위해 추가하지 않음
+# 방법: 기준 영상 구간을 눈으로 정함 → tools/align_labels.py 로 다른 영상에서 같은 안무 위치 찾기(배속·좌우반전 고려) → 프레임 이미지로 확인
+# 제외 영상: x1 = 정렬 실패(뒷모습+거울, 매칭 비용 높음) / x2 = 발스텝 분해 튜토리얼이라 원곡 순서와 다름 / x3 = 당시 08 의 반전본(중복)으로 보고 제외. 다시 보니 다른 사람의 영상이라 잘못된 판단이었음. 학습한 모델을 그대로 두기 위해 추가하지 않음
 # 2026-12-13 수정: 처음 버전은 side_lift 를 17.4초·24초 동작으로 잘못 잡았음(실제로는 heel_kick 과 같은 모양) → 계획서 19.1초 동작으로 다시 라벨링
-0_7x_Mirrored_KiiiKiii_-_Pop_off_Pop_off_dance_trend,257,326,heel_kick,match=0.52 mirror
-0_7x_Mirrored_KiiiKiii_-_Pop_off_Pop_off_dance_trend,655,708,front_kick,match=0.52 mirror
-0_7x_Mirrored_KiiiKiii_-_Pop_off_Pop_off_dance_trend,883,920,side_lift,match=0.61 mirror
-0_7x_Mirrored_KiiiKiii_-_Pop_off_Pop_off_dance_trend,972,1003,side_lift,match=0.54 mirror
-0_7x_Mirrored_KiiiKiii_-_Pop_off_Pop_off_dance_trend,1010,1041,side_lift,match=0.55 mirror
-How_difficult_is_POP_OFF_POP_OFF_-_KIIIKIII_키키_MIRRORED_kiiikiii_kpop,222,246,heel_kick,match=0.39
-How_difficult_is_POP_OFF_POP_OFF_-_KIIIKIII_키키_MIRRORED_kiiikiii_kpop,364,383,front_kick,match=0.4
-How_difficult_is_POP_OFF_POP_OFF_-_KIIIKIII_키키_MIRRORED_kiiikiii_kpop,446,457,side_lift,match=0.53
-How_difficult_is_POP_OFF_POP_OFF_-_KIIIKIII_키키_MIRRORED_kiiikiii_kpop,472,483,side_lift,match=0.48
-How_difficult_is_POP_OFF_POP_OFF_-_KIIIKIII_키키_MIRRORED_kiiikiii_kpop,485,496,side_lift,match=0.46
-KiiiKii_키키_-_Pop_Off_Pop_Offㅣ안무_거울모드ㅣ여름_댄스곡,162,210,heel_kick,match=0.4
-KiiiKii_키키_-_Pop_Off_Pop_Offㅣ안무_거울모드ㅣ여름_댄스곡,446,484,front_kick,match=0.43
-KiiiKii_키키_-_Pop_Off_Pop_Offㅣ안무_거울모드ㅣ여름_댄스곡,610,631,side_lift,match=0.45
-KiiiKii_키키_-_Pop_Off_Pop_Offㅣ안무_거울모드ㅣ여름_댄스곡,662,684,side_lift,match=0.47
-KiiiKii_키키_-_Pop_Off_Pop_Offㅣ안무_거울모드ㅣ여름_댄스곡,689,710,side_lift,match=0.47
-KiiiKiii_-_Pop_Off_Pop_Off_Mirrored_0_5x_slow_KiiiKiii_PopOffPopOff_키키_팝옵팝옵_inne,270,318,heel_kick,match=0.33
-KiiiKiii_-_Pop_Off_Pop_Off_Mirrored_0_5x_slow_KiiiKiii_PopOffPopOff_키키_팝옵팝옵_inne,554,592,front_kick,match=0.41
-KiiiKiii_-_Pop_Off_Pop_Off_Mirrored_0_5x_slow_KiiiKiii_PopOffPopOff_키키_팝옵팝옵_inne,724,745,side_lift,match=0.49
-KiiiKiii_-_Pop_Off_Pop_Off_Mirrored_0_5x_slow_KiiiKiii_PopOffPopOff_키키_팝옵팝옵_inne,776,798,side_lift,match=0.49
-KiiiKiii_-_Pop_Off_Pop_Off_Mirrored_0_5x_slow_KiiiKiii_PopOffPopOff_키키_팝옵팝옵_inne,803,824,side_lift,match=0.47
-KiiiKiii_키키_-Pop_Off_Pop_Off_0_60X_Mirrored_KiiiKiii_starship_kiiikiii_popoffpop,150,190,heel_kick,match=0.49 mirror
-KiiiKiii_키키_-Pop_Off_Pop_Off_0_60X_Mirrored_KiiiKiii_starship_kiiikiii_popoffpop,382,413,front_kick,match=0.54 mirror
-KiiiKiii_키키_-Pop_Off_Pop_Off_0_60X_Mirrored_KiiiKiii_starship_kiiikiii_popoffpop,567,585,side_lift,match=0.61 mirror
-KiiiKiii_키키_-Pop_Off_Pop_Off_0_60X_Mirrored_KiiiKiii_starship_kiiikiii_popoffpop,589,607,side_lift,match=0.6 mirror
-KiiiKiii_키키_-_Pop_Off_Pop_Off_0_75X_거울모드_안무_배우기_mirrored,128,160,heel_kick,match=0.35
-KiiiKiii_키키_-_Pop_Off_Pop_Off_0_75X_거울모드_안무_배우기_mirrored,318,342,front_kick,match=0.41
-KiiiKiii_키키_-_Pop_Off_Pop_Off_0_75X_거울모드_안무_배우기_mirrored,426,441,side_lift,match=0.49
-KiiiKiii_키키_-_Pop_Off_Pop_Off_0_75X_거울모드_안무_배우기_mirrored,462,476,side_lift,match=0.47
-KiiiKiii_키키_-_Pop_Off_Pop_Off_0_75X_거울모드_안무_배우기_mirrored,479,494,side_lift,match=0.48
-KiiiKiii_키키_-_Pop_Off_Pop_Off_X0_7_안무_거울모드_느리게_kiiikiii_mirrored_kpopdance_dance,94,129,heel_kick,match=0.38
-KiiiKiii_키키_-_Pop_Off_Pop_Off_X0_7_안무_거울모드_느리게_kiiikiii_mirrored_kpopdance_dance,297,324,front_kick,match=0.42
-KiiiKiii_키키_-_Pop_Off_Pop_Off_X0_7_안무_거울모드_느리게_kiiikiii_mirrored_kpopdance_dance,414,429,side_lift,match=0.43
-KiiiKiii_키키_-_Pop_Off_Pop_Off_X0_7_안무_거울모드_느리게_kiiikiii_mirrored_kpopdance_dance,452,467,side_lift,match=0.47
-KiiiKiii_키키_-_Pop_Off_Pop_Off_X0_7_안무_거울모드_느리게_kiiikiii_mirrored_kpopdance_dance,471,486,side_lift,match=0.46
-KiiiKiii_키키_-_Pop_Off_Pop_off_I_거울모드_Mirror_Mode_Dance_Practice,102,126,heel_kick,match=0.38
-KiiiKiii_키키_-_Pop_Off_Pop_off_I_거울모드_Mirror_Mode_Dance_Practice,241,260,front_kick,match=0.38
-KiiiKiii_키키_-_Pop_Off_Pop_off_I_거울모드_Mirror_Mode_Dance_Practice,323,334,side_lift,match=0.47
-KiiiKiii_키키_-_Pop_Off_Pop_off_I_거울모드_Mirror_Mode_Dance_Practice,352,363,side_lift,match=0.52
-KiiiKiii_키키_-_Pop_Off_Pop_off_I_거울모드_Mirror_Mode_Dance_Practice,365,376,side_lift,match=0.47
-Kiiikiiii_-_Pop_off_pop_off_dance_mirrored_tutorial_키키_팝옵_팝옵_거울모드_0_75배속,240,304,heel_kick,match=0.39
-Kiiikiiii_-_Pop_off_pop_off_dance_mirrored_tutorial_키키_팝옵_팝옵_거울모드_0_75배속,619,669,front_kick,match=0.4
-Kiiikiiii_-_Pop_off_pop_off_dance_mirrored_tutorial_키키_팝옵_팝옵_거울모드_0_75배속,837,866,side_lift,match=0.48
-Kiiikiiii_-_Pop_off_pop_off_dance_mirrored_tutorial_키키_팝옵_팝옵_거울모드_0_75배속,907,936,side_lift,match=0.55
-Kiiikiiii_-_Pop_off_pop_off_dance_mirrored_tutorial_키키_팝옵_팝옵_거울모드_0_75배속,942,971,side_lift,match=0.57
-Pop_Off_Pop_Off_-_KiiiKiii_0_6xMIRRORED_tutorial_느리게_안무배우기_거울모드_kiiikiii_키키_PopO,110,150,heel_kick,match=0.37
-Pop_Off_Pop_Off_-_KiiiKiii_0_6xMIRRORED_tutorial_느리게_안무배우기_거울모드_kiiikiii_키키_PopO,337,368,front_kick,match=0.45
-Pop_Off_Pop_Off_-_KiiiKiii_0_6xMIRRORED_tutorial_느리게_안무배우기_거울모드_kiiikiii_키키_PopO,463,481,side_lift,match=0.48
-Pop_Off_Pop_Off_-_KiiiKiii_0_6xMIRRORED_tutorial_느리게_안무배우기_거울모드_kiiikiii_키키_PopO,507,525,side_lift,match=0.52
-Pop_Off_Pop_Off_-_KiiiKiii_0_6xMIRRORED_tutorial_느리게_안무배우기_거울모드_kiiikiii_키키_PopO,529,547,side_lift,match=0.52
-Pop_Off_Pop_Off거울모드-KiiiKiii_키키_popoffpopoff_kiiikiii_kpopdance_dance_coverdance,87,111,heel_kick,match=0.41
-Pop_Off_Pop_Off거울모드-KiiiKiii_키키_popoffpopoff_kiiikiii_kpopdance_dance_coverdance,231,253,front_kick,match=0.49
-Pop_Off_Pop_Off거울모드-KiiiKiii_키키_popoffpopoff_kiiikiii_kpopdance_dance_coverdance,340,351,side_lift,match=0.62
-Pop_Off_Pop_Off거울모드-KiiiKiii_키키_popoffpopoff_kiiikiii_kpopdance_dance_coverdance,353,364,side_lift,match=0.6
-mirrored_KiiiKiii-Pop_Off_Pop_Off_거울모드_안무_배우기_0_6X_dance_tutorial_키키_KiiiKiii_PO,160,200,heel_kick,match=0.0
-mirrored_KiiiKiii-Pop_Off_Pop_Off_거울모드_안무_배우기_0_6X_dance_tutorial_키키_KiiiKiii_PO,392,423,front_kick,match=0.0
-mirrored_KiiiKiii-Pop_Off_Pop_Off_거울모드_안무_배우기_0_6X_dance_tutorial_키키_KiiiKiii_PO,528,546,side_lift,match=0.0
-mirrored_KiiiKiii-Pop_Off_Pop_Off_거울모드_안무_배우기_0_6X_dance_tutorial_키키_KiiiKiii_PO,572,590,side_lift,match=0.0
-mirrored_KiiiKiii-Pop_Off_Pop_Off_거울모드_안무_배우기_0_6X_dance_tutorial_키키_KiiiKiii_PO,594,612,side_lift,match=0.0
+01_CTwr1JLOdFs,257,326,heel_kick,match=0.52 mirror
+01_CTwr1JLOdFs,655,708,front_kick,match=0.52 mirror
+01_CTwr1JLOdFs,883,920,side_lift,match=0.61 mirror
+01_CTwr1JLOdFs,972,1003,side_lift,match=0.54 mirror
+01_CTwr1JLOdFs,1010,1041,side_lift,match=0.55 mirror
+02_cUlaBUDdAng,222,246,heel_kick,match=0.39
+02_cUlaBUDdAng,364,383,front_kick,match=0.4
+02_cUlaBUDdAng,446,457,side_lift,match=0.53
+02_cUlaBUDdAng,472,483,side_lift,match=0.48
+02_cUlaBUDdAng,485,496,side_lift,match=0.46
+03_8cRZabtgLMQ,162,210,heel_kick,match=0.4
+03_8cRZabtgLMQ,446,484,front_kick,match=0.43
+03_8cRZabtgLMQ,610,631,side_lift,match=0.45
+03_8cRZabtgLMQ,662,684,side_lift,match=0.47
+03_8cRZabtgLMQ,689,710,side_lift,match=0.47
+04_FKiHtE_w9Ps,270,318,heel_kick,match=0.33
+04_FKiHtE_w9Ps,554,592,front_kick,match=0.41
+04_FKiHtE_w9Ps,724,745,side_lift,match=0.49
+04_FKiHtE_w9Ps,776,798,side_lift,match=0.49
+04_FKiHtE_w9Ps,803,824,side_lift,match=0.47
+05_KGz8yEC6OxI,150,190,heel_kick,match=0.49 mirror
+05_KGz8yEC6OxI,382,413,front_kick,match=0.54 mirror
+05_KGz8yEC6OxI,567,585,side_lift,match=0.61 mirror
+05_KGz8yEC6OxI,589,607,side_lift,match=0.6 mirror
+06_vzYIi5l8dxs,128,160,heel_kick,match=0.35
+06_vzYIi5l8dxs,318,342,front_kick,match=0.41
+06_vzYIi5l8dxs,426,441,side_lift,match=0.49
+06_vzYIi5l8dxs,462,476,side_lift,match=0.47
+06_vzYIi5l8dxs,479,494,side_lift,match=0.48
+07_nqv40ydaGPo,94,129,heel_kick,match=0.38
+07_nqv40ydaGPo,297,324,front_kick,match=0.42
+07_nqv40ydaGPo,414,429,side_lift,match=0.43
+07_nqv40ydaGPo,452,467,side_lift,match=0.47
+07_nqv40ydaGPo,471,486,side_lift,match=0.46
+08_UClXZRwU-VY,102,126,heel_kick,match=0.38
+08_UClXZRwU-VY,241,260,front_kick,match=0.38
+08_UClXZRwU-VY,323,334,side_lift,match=0.47
+08_UClXZRwU-VY,352,363,side_lift,match=0.52
+08_UClXZRwU-VY,365,376,side_lift,match=0.47
+09_jLTNriR44C0,240,304,heel_kick,match=0.39
+09_jLTNriR44C0,619,669,front_kick,match=0.4
+09_jLTNriR44C0,837,866,side_lift,match=0.48
+09_jLTNriR44C0,907,936,side_lift,match=0.55
+09_jLTNriR44C0,942,971,side_lift,match=0.57
+10_RH5vGc9Ff2k,110,150,heel_kick,match=0.37
+10_RH5vGc9Ff2k,337,368,front_kick,match=0.45
+10_RH5vGc9Ff2k,463,481,side_lift,match=0.48
+10_RH5vGc9Ff2k,507,525,side_lift,match=0.52
+10_RH5vGc9Ff2k,529,547,side_lift,match=0.52
+11_Fpu-deZA4nk,87,111,heel_kick,match=0.41
+11_Fpu-deZA4nk,231,253,front_kick,match=0.49
+11_Fpu-deZA4nk,340,351,side_lift,match=0.62
+11_Fpu-deZA4nk,353,364,side_lift,match=0.6
+12_xWGnBDQh4fg,160,200,heel_kick,match=0.0
+12_xWGnBDQh4fg,392,423,front_kick,match=0.0
+12_xWGnBDQh4fg,528,546,side_lift,match=0.0
+12_xWGnBDQh4fg,572,590,side_lift,match=0.0
+12_xWGnBDQh4fg,594,612,side_lift,match=0.0
 # 테스트 영상: 직접 촬영한 self_popoff. 24fps 원본 프레임 번호. 구간은 모델 예측을 보기 전에 프레임 이미지로 정함. 학습·검증에 쓰지 않음
 self_popoff,291,313,heel_kick,같은 다리로 두 번 차는 첫 구간 (align match=0.42)
 self_popoff,447,463,front_kick,다리를 펴고 앞으로 높이 참 (align match=0.50 mirror)

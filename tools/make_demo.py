@@ -6,14 +6,18 @@
   - 그 밖의 춤: 방금 지난 30프레임으로 한 실시간 예측 (정답 라벨이 없는 구간이라고 표시)
 키포인트는 저장된 npz 를 쓰고, 원본 영상은 화면에만 씁니다(영상은 레포에 없음).
 
-실행: python scripts/make_demo.py --exp E4_cnn --seed 1
+실행: python tools/make_demo.py --exp E4_cnn --seed 1
 """
+import sys
+from pathlib import Path
 import argparse
 
 import cv2
 import numpy as np
 
-from common import ROOT, DATA, load_keypoints, load_segments, make_windows, prepare, video_clips
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # utils/ 를 찾기 위해
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from utils.common import ROOT, DATA, load_keypoints, load_segments, make_windows, prepare, video_clips
 from evaluate import load_model, predict_windows
 from p4_predict import EDGES, extract_with_2d, frame_probs, NO_KICK
 

@@ -6,6 +6,8 @@
 
 실행: python scripts/compare_models.py   (Apple M2 CPU 에서 약 10분)
 """
+import sys
+from pathlib import Path
 import csv
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -13,7 +15,8 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import torch
 
-from common import ROOT, build_model
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # utils/ 를 찾기 위해
+from utils.common import ROOT, build_model
 from cross_validate import run
 from run_experiments import EXPERIMENTS
 

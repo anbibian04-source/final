@@ -9,7 +9,7 @@
       side_lift  : 발목이 골반 폭 바깥으로 옆으로 많이 나감 (|x| 큼)
       heel_kick  : 무릎이 많이 굽고(각도 작음) 발목이 몸 뒤쪽(z +)
       front_kick : 그 외 (무릎이 펴지고 발목이 몸 앞쪽)
-실행: python scripts/find_leg_lifts.py data/raw_keypoints/mixed
+실행: python tools/find_leg_lifts.py data/raw_keypoints/mixed
 출력: data/lift_candidates.csv
 """
 import csv
@@ -18,7 +18,9 @@ from pathlib import Path
 
 import numpy as np
 
-from common import ROOT, load_keypoints
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # utils/ 를 찾기 위해
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from utils.common import ROOT, load_keypoints
 
 L_HIP, R_HIP, L_KNEE, R_KNEE, L_ANK, R_ANK = 23, 24, 25, 26, 27, 28
 

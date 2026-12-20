@@ -20,28 +20,37 @@ pip install -r requirements.txt
 ## 2. 폴더 구조
 
 ```
-README.md · requirements.txt
-scripts/
-  common.py               공통: 키포인트 읽기, 구간 자르기, 전처리, 모델(MLP/CNN/GRU)
-  p1_extract_keypoints.py 영상 → 3D 키포인트 (.npz)   ※ 영상이 필요해서 재현할 때는 건너뜀
-  p2_create_dataset.py    키포인트 → 학습/검증 데이터셋 (영상 단위 분할)
-  p3_train.py             학습
-  evaluate.py             테스트 평가 (혼동 행렬, 리포트)
-  p4_predict.py           아무 영상이나 넣어 예측 영상 만들기
-  run_experiments.py      실험 12개를 한 번에 실행 (p2 → p3 → evaluate)
-  cross_validate.py       영상을 하나씩 빼고 검증 (E12, 테스트 영상은 쓰지 않음)
-  compare_models.py       CNN과 GRU를 시드 10개로 비교 (최종 모델을 정한 근거)
-  analyze_failure.py      틀린 원인 확인 (fps, 발 높이, 정지 장면)
-  make_figures.py         보고서 그림
-  make_demo.py            제출한 데모 영상 만들기 (원본 테스트 영상 필요)
-  align_labels.py, mark_segments.py, find_leg_lifts.py   라벨링 보조 도구
-data/
-  youtube_urls.csv        학습·검증 영상 출처
-  segments.csv            동작 구간 라벨 (video,start,end,label) + 라벨 기준과 제외 이유
-  raw_keypoints/mixed/    학습·검증 키포인트 (라벨이 있는 12개만 사용)
-  test_keypoints/mixed/   테스트 키포인트 (직접 촬영, 학습·검증에 안 씀)
-checkpoints/<실험>/seed*.pth  학습된 모델 (실험 12개 × 시드 3개)
-results/                  실험별 혼동 행렬과 학습 곡선, summary.csv, cross_val_summary.csv, compare_models.csv, figures/
+final/
+├─ README.md
+├─ requirements.txt
+├─ scripts/                      실행하는 코드 (순서대로)
+│  ├─ p1_extract_keypoints.py    영상 → 3D 키포인트 (영상이 필요해서 재현할 때는 건너뜀)
+│  ├─ p2_create_dataset.py       키포인트 → 학습/검증 데이터셋 (영상 단위 분할)
+│  ├─ p3_train.py                학습
+│  ├─ evaluate.py                테스트 평가 (혼동 행렬, 리포트)
+│  ├─ p4_predict.py              영상을 넣어 예측 영상 만들기 (데모)
+│  ├─ run_experiments.py         실험 12개를 한 번에 실행 (p2 → p3 → evaluate)
+│  ├─ cross_validate.py          영상을 하나씩 빼고 검증 (E12)
+│  ├─ compare_models.py          CNN과 GRU를 시드 10개로 비교 (최종 모델을 정한 근거)
+│  ├─ analyze_failure.py         틀린 원인 확인
+│  └─ make_figures.py            보고서 그림
+├─ utils/                        여러 스크립트가 같이 쓰는 코드
+│  ├─ common.py                  키포인트 읽기, 구간 자르기, 전처리, 모델(MLP/CNN/GRU)
+│  └─ metrics.py                 혼동 행렬, F1
+├─ tools/                        라벨링 보조 도구와 제출용 데모 편집 (영상이 필요, 재현에는 안 씀)
+├─ data/
+│  ├─ youtube_urls.csv           학습·검증 영상 출처와 이름
+│  ├─ segments.csv               동작 구간 라벨, 라벨 기준, 제외 이유
+│  ├─ video_speed.csv            영상 배속
+│  ├─ extraction_log.csv         영상별로 사람이 검출된 프레임 수
+│  ├─ raw_keypoints/mixed/       학습·검증 키포인트 12개 (번호_유튜브ID.npz)
+│  └─ test_keypoints/mixed/      테스트 키포인트 (직접 촬영, 학습·검증에 안 씀)
+├─ checkpoints/<실험>/           학습된 모델 (실험 12개 × 시드 3개)
+└─ results/
+   ├─ summary.csv                실험별 테스트 결과
+   ├─ cross_val*.csv · compare_models.csv · failure_analysis.txt
+   ├─ figures/                   보고서 그림
+   └─ <실험>/                    시드별 혼동 행렬, 학습 곡선, 구간별 예측
 ```
 
 영상은 개인정보와 저작권 때문에 올리지 않았습니다. 키포인트가 있으므로 p2부터 전부 재현됩니다.
@@ -79,7 +88,7 @@ python scripts/evaluate.py --exp E4_cnn
 python scripts/p4_predict.py --video 내영상.mp4 --exp E4_cnn --seed 1
 ```
 
-결과는 `results/demo/<영상이름>_E4_cnn.mp4`에 저장됩니다. 화면에 예측 라벨, 클래스별 확신도, 스켈레톤이 나옵니다. 제출한 데모 영상은 `make_demo.py`(시드 1)로 만들었습니다.
+결과는 `results/demo/<영상이름>_E4_cnn.mp4`에 저장됩니다. 화면에 예측 라벨, 클래스별 확신도, 스켈레톤이 나옵니다. 제출한 데모 영상은 `tools/make_demo.py`(시드 1)로 만들었습니다.
 
 ### 영상부터 다시 할 때
 

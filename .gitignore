@@ -4,12 +4,11 @@ data/test_videos/
 results/demo/
 *.mp4
 *.mov
-# 다시 만들 수 있는 것
+# 스크립트가 다시 만드는 것
 data/dataset/
+data/lift_candidates.csv
+_label_work/
 __pycache__/
+# 에디터·시스템 파일
 .vscode/
 .DS_Store
-# 라벨링 작업용 임시 이미지
-_label_work/
-data/lift_candidates.csv
-_label_check/

@@ -1,7 +1,7 @@
 """p1. 영상 → MediaPipe 3D 키포인트(.npz). 교수님 p1_create_raw_keypoints.py 의 추출 방식 그대로.
 
 입력 (둘 다 가능):
-  - data/youtube_urls.csv : url,class,split  (split = train | test)  → 다운로드 후 추출
+  - data/youtube_urls.csv : video,url,class,split  (video = 저장할 이름, split = train | test)  → 다운로드 후 추출
   - data/raw_videos/<class>/*.mp4   (학습·검증용 영상)
   - data/test_videos/<class>/*.mp4  (직접 찍은 테스트 영상)
 출력:
@@ -13,7 +13,6 @@
 """
 from pathlib import Path
 import csv
-import re
 import sys
 
 import cv2
@@ -63,14 +62,9 @@ def extract_3d_keypoints(video_path, out_path):
     return detected, idx
 
 
-def safe_name(text):
-    return re.sub(r"[^\w\-가-힣]+", "_", text).strip("_")[:80]
-
-
-def download_youtube(url, out_dir):
+def download_youtube(url, name, out_dir):
     from pytubefix import YouTube
     yt = YouTube(url)
-    name = safe_name(yt.title) or safe_name(url)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{name}.mp4"
     if not path.exists():
@@ -90,11 +84,12 @@ def main():
         with open(URL_CSV, encoding="utf-8") as f:
             for row in csv.DictReader(f):
                 url = (row.get("url") or "").strip()
-                if not url or url.startswith("#"):
+                name = (row.get("video") or "").strip()
+                if not url or name.startswith("#"):
                     continue
                 split = (row.get("split") or "train").strip()
                 try:
-                    download_youtube(url, VIDEO_DIRS[split] / row["class"].strip())
+                    download_youtube(url, name, VIDEO_DIRS[split] / row["class"].strip())
                 except Exception as e:  # 다운로드 실패도 보고서 '데이터 획득의 어려움'에 쓸 수 있게 기록
                     print(f"  [실패] {url}: {e}")
                     log.append([split, row["class"], url, "download_failed", 0, 0])

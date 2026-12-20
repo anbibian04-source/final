@@ -5,11 +5,13 @@
 실행: python scripts/analyze_failure.py          (최종 모델 E4)
       python scripts/analyze_failure.py E5_gru   (다른 실험)
 """
+from pathlib import Path
 import sys
 
 import numpy as np
 
-from common import ROOT, TEST_KP_DIR, TRAIN_KP_DIR, body_frame, leg_direction_features, load_keypoints, load_segments, make_windows, prepare, resample_speed, video_clips
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # utils/ 를 찾기 위해
+from utils.common import ROOT, TEST_KP_DIR, TRAIN_KP_DIR, body_frame, leg_direction_features, load_keypoints, load_segments, make_windows, prepare, resample_speed, video_clips
 from evaluate import load_model, predict_windows
 from p4_predict import frame_probs
 

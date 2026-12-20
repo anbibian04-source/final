@@ -6,10 +6,11 @@
 을 그린 MP4 를 만듭니다. 데모 영상과 보고서 캡처에 그대로 쓰면 됩니다.
 
 실행 예:
-  python scripts/p4_predict.py --video <내 영상.mp4> --exp E5_gru
-  python scripts/p4_predict.py --video ... --exp E5_gru --seed 1 --true front_kick
+  python scripts/p4_predict.py --video <내 영상.mp4> --exp E4_cnn
+  python scripts/p4_predict.py --video ... --exp E4_cnn --seed 1 --true front_kick
 출력: results/demo/<영상이름>_<exp>.mp4 (GitHub 에 올리지 않음), results/demo/<영상이름>_<exp>.csv (프레임별 확률)
 """
+import sys
 import argparse
 import csv
 from pathlib import Path
@@ -17,7 +18,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from common import ROOT, load_keypoints, load_segments, prepare
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # utils/ 를 찾기 위해
+from utils.common import ROOT, load_keypoints, load_segments, prepare
 from evaluate import load_model, predict_windows
 
 EDGES = [(11, 12), (12, 14), (14, 16), (11, 13), (13, 15), (11, 23), (12, 24), (23, 24),
@@ -160,7 +162,7 @@ def main(args):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", required=True, help="영상 경로 (프로젝트 폴더 기준 상대경로 가능)")
-    ap.add_argument("--exp", default="E5_gru", help="checkpoints/<exp>/")
+    ap.add_argument("--exp", default="E4_cnn", help="checkpoints/<exp>/")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--true", default=None, help="정답 클래스 (생략하면 영상의 폴더 이름)")
     main(ap.parse_args())

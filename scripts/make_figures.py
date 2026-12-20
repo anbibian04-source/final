@@ -2,6 +2,8 @@
 
 실행: python scripts/make_figures.py
 """
+import sys
+from pathlib import Path
 import csv
 
 import matplotlib
@@ -10,8 +12,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import font_manager
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # utils/ 를 찾기 위해
 from analyze_failure import lifts
-from common import ROOT, TEST_KP_DIR, TRAIN_KP_DIR, load_keypoints, load_segments, normalize, video_clips
+from utils.common import ROOT, TEST_KP_DIR, TRAIN_KP_DIR, load_keypoints, load_segments, normalize, video_clips
 from evaluate import load_model
 from p4_predict import EDGES, frame_probs
 

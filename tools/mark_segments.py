@@ -1,6 +1,6 @@
 """동작 구간 표시 도구: 영상을 보면서 동작 시작·끝 프레임을 data/segments.csv 에 적습니다.
 
-실행: python scripts/mark_segments.py data/raw_videos/front_kick/영상.mp4
+실행: python tools/mark_segments.py data/raw_videos/front_kick/영상.mp4
 키:  space 재생/정지 · d 다음 프레임 · a 이전 프레임 · D/A 10프레임 이동
      1 front_kick · 2 heel_kick · 3 side_lift 로 라벨 선택 (기본: 폴더 이름)
      s 시작 표시 · e 끝 표시(→ segments.csv 에 한 줄 추가) · q 종료

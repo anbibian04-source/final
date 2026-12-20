@@ -8,6 +8,7 @@
 실행: python scripts/cross_validate.py            (실험 12개 전부)
       python scripts/cross_validate.py E4 E5      (일부만)
 """
+from pathlib import Path
 import csv
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -17,11 +18,12 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # utils/ 를 찾기 위해
 import p2_create_dataset as p2
 import p3_train as p3
-from common import ROOT, TRAIN_KP_DIR, all_labels, build_model, list_class_videos, load_keypoints, load_segments, \
+from utils.common import ROOT, TRAIN_KP_DIR, all_labels, build_model, list_class_videos, load_keypoints, load_segments, \
     load_speeds, make_windows, mirror, prepare, resample_speed, video_clips
-from metrics import f1_score
+from utils.metrics import f1_score
 from run_experiments import EXPERIMENTS, SEEDS
 
 

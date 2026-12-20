@@ -10,6 +10,8 @@
   python scripts/p3_train.py --data raw --model mlp --exp E0_baseline
 출력: checkpoints/<exp>/seed<k>.pth, results/<exp>/seed<k>_*.png|csv
 """
+import sys
+from pathlib import Path
 import argparse
 import json
 import random
@@ -21,9 +23,10 @@ from torch.utils.data import TensorDataset, DataLoader
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from metrics import confusion_matrix, plot_confusion, f1_score
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # utils/ 를 찾기 위해
+from utils.metrics import confusion_matrix, plot_confusion, f1_score
 
-from common import ROOT, DATA, build_model
+from utils.common import ROOT, DATA, build_model
 
 
 def set_seed(seed):

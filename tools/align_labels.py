@@ -8,16 +8,20 @@
   4) 거리가 가장 작은 위치 후보를 출력 → 영상 전체 시간 흐름과 맞는 후보를 고르고 프레임 이미지로 확인
 
 결과(data/label_matches.json)는 후보일 뿐이고, 최종 라벨은 data/segments.csv 에 사람이 확인해서 적습니다.
-실행: python scripts/align_labels.py
+실행: python tools/align_labels.py
 """
+import sys
+from pathlib import Path
 import json
 
 import cv2
 import numpy as np
 
-from common import ROOT, DATA, TRAIN_KP_DIR, TEST_KP_DIR, MIXED, load_keypoints, normalize, mirror, load_speeds
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # utils/ 를 찾기 위해
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from utils.common import ROOT, DATA, TRAIN_KP_DIR, TEST_KP_DIR, MIXED, load_keypoints, normalize, mirror, load_speeds
 
-REF = "mirrored_KiiiKiii-Pop_Off_Pop_Off_거울모드_안무_배우기_0_6X_dance_tutorial_키키_KiiiKiii_PO"
+REF = "12_xWGnBDQh4fg"
 REF_SEGMENTS = [  # 계획서 예시 시간 기준: heel 6.0초, front 13.4초, side 19.1초 근처 (기준 영상 0.6x, 30fps)
     (160, 200, "heel_kick"), (392, 423, "front_kick"),
     (528, 546, "side_lift"), (572, 590, "side_lift"), (594, 612, "side_lift")]

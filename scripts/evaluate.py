@@ -4,13 +4,15 @@
   - window : 30프레임 창 하나하나의 예측
   - clip   : 동작 구간(segments.csv 한 줄, 없으면 영상 전체; mixed 폴더는 구간만) 안 창들의 확률 평균 → 1개 예측
 저장 (results/<exp>/):
-  test_cm_window.png, test_cm_clip.png   혼동 행렬 (시드별)
-  test_report.txt                        정밀도·재현율·F1
-  test_clips.csv                         클립별 정답·예측·확신도 → 틀린 클립 다시 보기용
+  seed*_test_cm.png                      동작 구간(clip) 혼동 행렬 (시드별)
+  test_report.txt                        창·구간 단위 정밀도·재현율·F1
+  seed*_test_clips.csv                   클립별 정답·예측·확신도 → 틀린 클립 다시 보기용
 그리고 results/summary.csv 에 한 줄 추가.
 
-실행: python scripts/evaluate.py --exp E5_gru   (해당 실험의 모든 시드)
+실행: python scripts/evaluate.py --exp E4_cnn   (해당 실험의 모든 시드)
 """
+import sys
+from pathlib import Path
 import argparse
 import csv
 import json
@@ -20,9 +22,10 @@ import torch
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from metrics import confusion_matrix, plot_confusion, classification_report, f1_score
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # utils/ 를 찾기 위해
+from utils.metrics import confusion_matrix, plot_confusion, classification_report, f1_score
 
-from common import ROOT, TEST_KP_DIR, load_keypoints, load_segments, video_clips, list_class_videos, load_speeds, resample_speed, \
+from utils.common import ROOT, TEST_KP_DIR, load_keypoints, load_segments, video_clips, list_class_videos, load_speeds, resample_speed, \
     prepare, make_windows, build_model
 
 
@@ -96,8 +99,7 @@ def main(args):
         cp = np.array([names.index(r["pred"]) for r in clips])
         accs["win_acc"].append((wt == wp).mean()); accs["win_f1"].append(f1_score(wt, wp, average="macro"))
         accs["clip_acc"].append((ct == cp).mean()); accs["clip_f1"].append(f1_score(ct, cp, average="macro"))
-        save_cm(wt, wp, names, f"{args.exp} test (window) acc={accs['win_acc'][-1]:.3f}", res / f"{tag}_test_cm_window.png")
-        cm = save_cm(ct, cp, names, f"{args.exp} test (clip) acc={accs['clip_acc'][-1]:.3f}", res / f"{tag}_test_cm_clip.png")
+        cm = save_cm(ct, cp, names, f"{args.exp} test acc={accs['clip_acc'][-1]:.3f}", res / f"{tag}_test_cm.png")
         with open(res / f"{tag}_test_clips.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(clips[0].keys()) + ["correct"])
             w.writeheader()

@@ -4,7 +4,7 @@
   - 클래스는 data/raw_keypoints/ 아래 폴더 이름 + segments.csv 의 label 로 자동 결정
   - data/segments.csv 에 구간이 있으면 그 구간만 잘라 씀 (튜토리얼의 말하는 부분 등 제외)
   - 춤 영상처럼 한 영상에 여러 동작이 있으면 data/raw_keypoints/mixed/ 에 넣고
-    segments.csv 에 구간마다 label 을 적음 (예: popoff_01,120,150,front_kick)
+    segments.csv 에 구간마다 label 을 적음 (예: 01_CTwr1JLOdFs,120,150,front_kick)
   - 전처리 옵션: --normalize (골반 중심·크기·방향 정규화), --features xy (깊이 z 제거), --mirror (좌우 반전 증강, 학습 세트만)
   - --speed-norm: 느린 튜토리얼 영상(0.6x 등)을 data/video_speed.csv 의 배속대로 1배속으로 보간
   - --exclude-self: 직접 찍은 학습 영상(me_*.npz) 제외 → 직접 촬영 데이터의 효과 비교
@@ -15,13 +15,15 @@
   python scripts/p2_create_dataset.py --name norm --normalize
 출력: data/dataset/<name>/ (X_train, y_train, X_val, y_val, labels.json, config.json, split.csv)
 """
+import sys
 import argparse
 import json
 from pathlib import Path
 
 import numpy as np
 
-from common import (MIXED, DATA, TRAIN_KP_DIR, load_keypoints, load_segments, video_clips, all_labels, load_speeds, resample_speed,
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # utils/ 를 찾기 위해
+from utils.common import (MIXED, DATA, TRAIN_KP_DIR, load_keypoints, load_segments, video_clips, all_labels, load_speeds, resample_speed,
                     list_class_videos, prepare, mirror, make_windows)
 
 
